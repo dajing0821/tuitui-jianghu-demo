@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FluentHire</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="FluentHire navigation">
+        <div class="brand">
+          <div class="brand-mark">FH</div>
+          <div>
+            <strong>FluentHire</strong>
+            <span>Interview English</span>
+          </div>
+        </div>
+        <nav class="nav-list">
+          <a class="active" href="#coach">训练台</a>
+          <a href="#shadowing">跟读</a>
+          <a href="#question-bank">题库</a>
+          <a href="#play">互动</a>
+          <a href="#community">经验</a>
+        </nav>
+        <div class="streak-box">
+          <span>连续训练</span>
+          <strong id="streakDays">7 天</strong>
+          <small>今天还差 12 XP</small>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <section class="topbar" id="coach">
+          <div>
+            <p class="eyebrow">Personal interview sprint</p>
+            <h1>把英文面试拆成每天能完成的训练。</h1>
+          </div>
+          <button class="primary-button" id="buildPlanButton" type="button">生成今日计划</button>
+        </section>
+
+        <section class="dashboard-grid">
+          <div class="panel setup-panel">
+            <div class="panel-head">
+              <div>
+                <p class="label">定制化</p>
+                <h2>面试画像</h2>
+              </div>
+              <span class="status-chip" id="readinessChip">未生成</span>
+            </div>
+
+            <div class="form-grid">
+              <label>
+                <span>离面试还有</span>
+                <select id="daysLeft">
+                  <option value="1">24 小时内</option>
+                  <option value="3" selected>3 天</option>
+                  <option value="7">1 周</option>
+                  <option value="14">2 周以上</option>
+                </select>
+              </label>
+              <label>
+                <span>应聘岗位</span>
+                <select id="roleSelect">
+                  <option value="pm">Product Manager</option>
+                  <option value="swe" selected>Software Engineer</option>
+                  <option value="data">Data Analyst</option>
+                  <option value="marketing">Marketing</option>
+                </select>
+              </label>
+              <label>
+                <span>学历 / 专业</span>
+                <input id="educationInput" type="text" value="Master, Computer Science" />
+              </label>
+              <label>
+                <span>经验年限</span>
+                <select id="experienceSelect">
+                  <option value="0">应届 / 转行</option>
+                  <option value="2" selected>1-3 年</option>
+                  <option value="5">3-5 年</option>
+                  <option value="8">5 年以上</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="plan-list" id="planList" aria-live="polite"></div>
+          </div>
+
+          <div class="panel score-panel">
+            <div class="visual-card" aria-hidden="true">
+              <div class="screen">
+                <div class="avatar"></div>
+                <div class="wave"></div>
+                <div class="wave short"></div>
+              </div>
+              <div class="desk"></div>
+            </div>
+            <div class="score-row">
+              <div>
+                <span>今日 XP</span>
+                <strong id="xpScore">88</strong>
+              </div>
+              <div>
+                <span>准备度</span>
+                <strong id="readinessScore">64%</strong>
+              </div>
+            </div>
+            <div class="progress-track">
+              <span id="progressBar"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel practice-panel" id="shadowing">
+          <div class="panel-head">
+            <div>
+              <p class="label">跟读纠音</p>
+              <h2>Shadowing Drill</h2>
+            </div>
+            <div class="segmented" role="tablist" aria-label="Practice mode">
+              <button class="active" type="button" data-mode="clarity">清晰度</button>
+              <button type="button" data-mode="pace">语速</button>
+              <button type="button" data-mode="tone">语调</button>
+            </div>
+          </div>
+
+          <div class="practice-layout">
+            <article class="prompt-card">
+              <span class="tag" id="promptTag">Behavioral</span>
+              <p id="targetSentence">
+                I led a cross-functional project where we reduced onboarding time by thirty percent.
+              </p>
+              <div class="button-row">
+                <button class="secondary-button" id="playSampleButton" type="button">播放范读</button>
+                <button class="primary-button" id="recordButton" type="button">开始跟读</button>
+                <button class="icon-button" id="nextPromptButton" type="button" aria-label="Next prompt">→</button>
+              </div>
+            </article>
+
+            <div class="pronunciation-meter">
+              <div class="meter-ring">
+                <span id="pronunciationScore">82</span>
+              </div>
+              <div>
+                <h3 id="meterTitle">接近 native rhythm</h3>
+                <p id="meterFeedback">重点咬清 cross-functional 和 reduced，句尾不要下坠太快。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="content-grid">
+          <div class="panel" id="question-bank">
+            <div class="panel-head">
+              <div>
+                <p class="label">大厂通用题库</p>
+                <h2>高频英文面试题</h2>
+              </div>
+              <select id="bankFilter" aria-label="Question category">
+                <option value="all">全部</option>
+                <option value="behavioral">行为面试</option>
+                <option value="role">岗位专项</option>
+                <option value="case">案例 / 系统</option>
+              </select>
+            </div>
+            <div class="question-list" id="questionList"></div>
+          </div>
+
+          <div class="panel game-panel" id="play">
+            <div class="panel-head">
+              <div>
+                <p class="label">互动玩法</p>
+                <h2>Duolingo-style rounds</h2>
+              </div>
+              <span class="status-chip">Level B2</span>
+            </div>
+            <div class="game-board" id="gameBoard"></div>
+            <button class="primary-button wide" id="checkAnswerButton" type="button">提交答案</button>
+          </div>
+        </section>
+
+        <section class="panel community-panel" id="community">
+          <div class="panel-head">
+            <div>
+              <p class="label">经验分享专区</p>
+              <h2>真实面经与回答模板</h2>
+            </div>
+            <button class="secondary-button" type="button">发布面经</button>
+          </div>
+          <div class="story-grid">
+            <article>
+              <span>Meta PM · Offer</span>
+              <h3>“Tell me about yourself” 不要背简历，要讲转折点。</h3>
+              <p>用 30 秒背景、45 秒项目、15 秒岗位匹配，把故事收束到面试官关心的能力。</p>
+            </article>
+            <article>
+              <span>Amazon SDE · Loop</span>
+              <h3>Leadership Principles 可以先按 STAR 建答案库。</h3>
+              <p>每个故事准备冲突、取舍、结果数字和复盘，比堆技术词更有说服力。</p>
+            </article>
+            <article>
+              <span>Google Data · Screen</span>
+              <h3>英文表达卡住时，用 bridge phrase 把时间拿回来。</h3>
+              <p>例如 “Let me structure my thoughts first” 能自然争取 3 秒组织答案。</p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
