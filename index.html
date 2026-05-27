@@ -3,211 +3,220 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FluentHire</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <title>推推江湖 | 线上推币集卡 Demo</title>
+    <link rel="stylesheet" href="./styles.css?v=5" />
   </head>
   <body>
     <div class="app-shell">
-      <aside class="sidebar" aria-label="FluentHire navigation">
+      <aside class="sidebar" aria-label="推推江湖导航">
         <div class="brand">
-          <div class="brand-mark">FH</div>
+          <div class="brand-mark">推</div>
           <div>
-            <strong>FluentHire</strong>
-            <span>Interview English</span>
+            <strong>推推江湖</strong>
+            <span>Live Coin Quest</span>
           </div>
         </div>
+
         <nav class="nav-list">
-          <a class="active" href="#coach">训练台</a>
-          <a href="#shadowing">跟读</a>
-          <a href="#question-bank">题库</a>
-          <a href="#play">互动</a>
-          <a href="#community">经验</a>
+          <a class="active" href="#live-room">直播机台</a>
+          <a href="#drops">掉落奖励</a>
+          <a href="#collection">侠客图鉴</a>
+          <a href="#lineup">阵容羁绊</a>
+          <a href="#season">赛季江湖</a>
         </nav>
-        <div class="streak-box">
-          <span>连续训练</span>
-          <strong id="streakDays">7 天</strong>
-          <small>今天还差 12 XP</small>
+
+        <div class="wallet">
+          <span>推推币余额</span>
+          <strong id="coinBalance">36</strong>
+          <small>今日免费补给 <b id="dailyBonus">3/3</b></small>
         </div>
       </aside>
 
       <main class="workspace">
-        <section class="topbar" id="coach">
-          <div>
-            <p class="eyebrow">Personal interview sprint</p>
-            <h1>把英文面试拆成每天能完成的训练。</h1>
+        <section class="hero" id="live-room">
+          <div class="hero-copy">
+            <p class="eyebrow">真实机器 · 实时直播 · 掉落开卡</p>
+            <h1>侠客入局，推推江湖。</h1>
+            <p>
+              玩家远程操控真实推币机，推落金币、宝箱、英雄令与卡牌胶囊，收集原创侠客，解锁阵容、剧情、称号和赛季图鉴。
+            </p>
+            <div class="hero-tags" aria-label="核心卖点">
+              <span>真实机台</span>
+              <span>低延迟直播</span>
+              <span>实体掉落识别</span>
+              <span>原创 108 侠客</span>
+            </div>
           </div>
-          <button class="primary-button" id="buildPlanButton" type="button">生成今日计划</button>
+          <div class="hero-side">
+            <div class="hero-character" aria-hidden="true">
+              <div class="hero-halo"></div>
+              <div class="hero-figure">
+                <img src="./assets/heroes/hero-05.png" alt="原创侠客赵令" />
+              </div>
+              <div class="hero-card-mini">
+                <b>赵令</b>
+                <small>朝廷 · SSR</small>
+              </div>
+            </div>
+            <div class="hero-stats" aria-label="直播房状态">
+              <div><span>在线</span><strong id="viewerCount">2,418</strong></div>
+              <div><span>延迟</span><strong>0.8s</strong></div>
+              <div><span>机器</span><strong>梁山聚义机</strong></div>
+            </div>
+          </div>
         </section>
 
-        <section class="dashboard-grid">
-          <div class="panel setup-panel">
+        <section class="play-grid">
+          <div class="panel machine-panel">
             <div class="panel-head">
               <div>
-                <p class="label">定制化</p>
-                <h2>面试画像</h2>
+                <p class="label">Live Room 01</p>
+                <h2>梁山聚义机</h2>
               </div>
-              <span class="status-chip" id="readinessChip">未生成</span>
+              <div class="camera-switcher" role="tablist" aria-label="直播镜头">
+                <button class="active" type="button" data-camera="top">俯视</button>
+                <button type="button" data-camera="front">全景</button>
+                <button type="button" data-camera="drop">掉落口</button>
+              </div>
             </div>
 
-            <div class="form-grid">
-              <label>
-                <span>离面试还有</span>
-                <select id="daysLeft">
-                  <option value="1">24 小时内</option>
-                  <option value="3" selected>3 天</option>
-                  <option value="7">1 周</option>
-                  <option value="14">2 周以上</option>
-                </select>
-              </label>
-              <label>
-                <span>应聘岗位</span>
-                <select id="roleSelect">
-                  <option value="pm">Product Manager</option>
-                  <option value="swe" selected>Software Engineer</option>
-                  <option value="data">Data Analyst</option>
-                  <option value="marketing">Marketing</option>
-                </select>
-              </label>
-              <label>
-                <span>学历 / 专业</span>
-                <input id="educationInput" type="text" value="Master, Computer Science" />
-              </label>
-              <label>
-                <span>经验年限</span>
-                <select id="experienceSelect">
-                  <option value="0">应届 / 转行</option>
-                  <option value="2" selected>1-3 年</option>
-                  <option value="5">3-5 年</option>
-                  <option value="8">5 年以上</option>
-                </select>
-              </label>
+            <div class="machine-stage" aria-label="真实推币机模拟画面">
+              <div class="live-badge"><span></span> LIVE</div>
+              <div class="camera-label" id="cameraLabel">高清俯视镜头</div>
+              <div class="machine-frame">
+                <div class="machine-top">
+                  <div class="coin-spout"></div>
+                  <div class="new-coin" id="newCoin"></div>
+                </div>
+                <div class="pusher" id="pusher"></div>
+                <div class="coin-field" id="coinField"></div>
+                <div class="drop-lane">
+                  <div class="drop-slot">奖励口</div>
+                  <div class="drop-flash" id="dropFlash"></div>
+                </div>
+              </div>
+              <div class="machine-caption" id="machineCaption">推板正在实时运动，等待投币指令。</div>
             </div>
 
-            <div class="plan-list" id="planList" aria-live="polite"></div>
+            <div class="control-deck">
+              <button class="primary-button" id="insertCoinButton" type="button">投币</button>
+              <button class="secondary-button" id="burstButton" type="button">三连投</button>
+              <button class="secondary-button" id="bonusButton" type="button">领取补给</button>
+              <div class="drop-meter" aria-label="临门一脚进度">
+                <span>临门一脚</span>
+                <div><b id="pushMeter"></b></div>
+              </div>
+            </div>
           </div>
 
-          <div class="panel score-panel">
-            <div class="visual-card" aria-hidden="true">
-              <div class="screen">
-                <div class="avatar"></div>
-                <div class="wave"></div>
-                <div class="wave short"></div>
-              </div>
-              <div class="desk"></div>
-            </div>
-            <div class="score-row">
+          <aside class="panel reward-panel" id="drops">
+            <div class="panel-head">
               <div>
-                <span>今日 XP</span>
-                <strong id="xpScore">88</strong>
+                <p class="label">Drop Feed</p>
+                <h2>掉落奖励</h2>
+              </div>
+              <span class="status-chip" id="trustChip">实体标记触发</span>
+            </div>
+
+            <div class="reward-summary">
+              <div>
+                <span>江湖币</span>
+                <strong id="jianghuCoins">1280</strong>
               </div>
               <div>
-                <span>准备度</span>
-                <strong id="readinessScore">64%</strong>
+                <span>英雄令</span>
+                <strong id="heroTokens">2</strong>
+              </div>
+              <div>
+                <span>侠义值</span>
+                <strong id="chivalry">64</strong>
               </div>
             </div>
-            <div class="progress-track">
-              <span id="progressBar"></span>
+
+            <button class="open-card-button" id="openCardButton" type="button">消耗 1 枚英雄令开卡</button>
+
+            <div class="drop-types">
+              <article><b class="coin-dot gold"></b><span>普通金币</span><strong>经验 / 积分</strong></article>
+              <article><b class="coin-dot red"></b><span>英雄令</span><strong>开卡机会</strong></article>
+              <article><b class="coin-dot teal"></b><span>宝箱币</span><strong>随机宝箱</strong></article>
+              <article><b class="coin-dot violet"></b><span>阵营令牌</span><strong>羁绊进度</strong></article>
+              <article><b class="coin-dot black"></b><span>稀有大币</span><strong>高级卡包</strong></article>
             </div>
-          </div>
+
+            <div class="log-box" aria-live="polite">
+              <h3>实时掉落日志</h3>
+              <div id="dropLog"></div>
+            </div>
+          </aside>
         </section>
 
-        <section class="panel practice-panel" id="shadowing">
+        <section class="panel collection-panel" id="collection">
           <div class="panel-head">
             <div>
-              <p class="label">跟读纠音</p>
-              <h2>Shadowing Drill</h2>
+              <p class="label">108 Heroes</p>
+              <h2>原创江湖角色图鉴</h2>
             </div>
-            <div class="segmented" role="tablist" aria-label="Practice mode">
-              <button class="active" type="button" data-mode="clarity">清晰度</button>
-              <button type="button" data-mode="pace">语速</button>
-              <button type="button" data-mode="tone">语调</button>
-            </div>
-          </div>
-
-          <div class="practice-layout">
-            <article class="prompt-card">
-              <span class="tag" id="promptTag">Behavioral</span>
-              <p id="targetSentence">
-                I led a cross-functional project where we reduced onboarding time by thirty percent.
-              </p>
-              <div class="button-row">
-                <button class="secondary-button" id="playSampleButton" type="button">播放范读</button>
-                <button class="primary-button" id="recordButton" type="button">开始跟读</button>
-                <button class="icon-button" id="nextPromptButton" type="button" aria-label="Next prompt">→</button>
-              </div>
-            </article>
-
-            <div class="pronunciation-meter">
-              <div class="meter-ring">
-                <span id="pronunciationScore">82</span>
-              </div>
-              <div>
-                <h3 id="meterTitle">接近 native rhythm</h3>
-                <p id="meterFeedback">重点咬清 cross-functional 和 reduced，句尾不要下坠太快。</p>
-              </div>
+            <div class="collection-progress">
+              <span id="collectionText">已收集 12/108</span>
+              <div><b id="collectionBar"></b></div>
             </div>
           </div>
+          <div class="card-grid" id="cardGrid"></div>
         </section>
 
-        <section class="content-grid">
-          <div class="panel" id="question-bank">
+        <section class="lower-grid">
+          <div class="panel" id="lineup">
             <div class="panel-head">
               <div>
-                <p class="label">大厂通用题库</p>
-                <h2>高频英文面试题</h2>
+                <p class="label">Lineup</p>
+                <h2>阵容羁绊</h2>
               </div>
-              <select id="bankFilter" aria-label="Question category">
-                <option value="all">全部</option>
-                <option value="behavioral">行为面试</option>
-                <option value="role">岗位专项</option>
-                <option value="case">案例 / 系统</option>
-              </select>
+              <span class="status-chip" id="bondChip">梁山 3/6</span>
             </div>
-            <div class="question-list" id="questionList"></div>
+            <div class="lineup-board" id="lineupBoard"></div>
           </div>
 
-          <div class="panel game-panel" id="play">
+          <div class="panel season-panel" id="season">
             <div class="panel-head">
               <div>
-                <p class="label">互动玩法</p>
-                <h2>Duolingo-style rounds</h2>
+                <p class="label">Season</p>
+                <h2>五月赛季 · 夜雨青锋</h2>
               </div>
-              <span class="status-chip">Level B2</span>
+              <span class="status-chip">限定卡面</span>
             </div>
-            <div class="game-board" id="gameBoard"></div>
-            <button class="primary-button wide" id="checkAnswerButton" type="button">提交答案</button>
-          </div>
-        </section>
-
-        <section class="panel community-panel" id="community">
-          <div class="panel-head">
-            <div>
-              <p class="label">经验分享专区</p>
-              <h2>真实面经与回答模板</h2>
+            <div class="season-visual" aria-label="夜雨青锋赛季场景">
+              <img src="./assets/season/night-rain-green-blade.png" alt="夜雨青锋限定赛季场景" />
+              <div class="season-visual-copy">
+                <span>限定场景</span>
+                <strong>青锋台雨夜开启</strong>
+              </div>
             </div>
-            <button class="secondary-button" type="button">发布面经</button>
-          </div>
-          <div class="story-grid">
-            <article>
-              <span>Meta PM · Offer</span>
-              <h3>“Tell me about yourself” 不要背简历，要讲转折点。</h3>
-              <p>用 30 秒背景、45 秒项目、15 秒岗位匹配，把故事收束到面试官关心的能力。</p>
-            </article>
-            <article>
-              <span>Amazon SDE · Loop</span>
-              <h3>Leadership Principles 可以先按 STAR 建答案库。</h3>
-              <p>每个故事准备冲突、取舍、结果数字和复盘，比堆技术词更有说服力。</p>
-            </article>
-            <article>
-              <span>Google Data · Screen</span>
-              <h3>英文表达卡住时，用 bridge phrase 把时间拿回来。</h3>
-              <p>例如 “Let me structure my thoughts first” 能自然争取 3 秒组织答案。</p>
-            </article>
+            <div class="season-map">
+              <div class="map-node done">聚义厅</div>
+              <div class="map-node done">风雪渡</div>
+              <div class="map-node active">青锋台</div>
+              <div class="map-node">异兽岭</div>
+            </div>
+            <p class="season-copy">
+              集齐同阵营侠客可解锁章节、称号与赛季徽章。重复卡自动转为侠义值，可兑换指定碎片或升级卡面。
+            </p>
           </div>
         </section>
       </main>
     </div>
 
-    <script src="./app.js"></script>
+    <div class="card-modal" id="cardModal" hidden>
+      <div class="modal-backdrop" data-close-modal></div>
+      <article class="modal-card">
+        <button class="icon-button close-button" type="button" data-close-modal>×</button>
+        <p class="label">Hero Unlocked</p>
+        <div class="big-card" id="modalHeroCard"></div>
+        <h2 id="modalHeroName">新侠客</h2>
+        <p id="modalHeroDesc">一张新卡进入图鉴。</p>
+        <button class="primary-button" type="button" data-close-modal>收入图鉴</button>
+      </article>
+    </div>
+
+    <script src="./app.js?v=5"></script>
   </body>
 </html>

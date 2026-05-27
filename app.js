@@ -1,340 +1,395 @@
-const roleProfiles = {
-  swe: {
-    title: "Software Engineer",
-    focus: ["technical storytelling", "system design vocabulary", "project trade-offs"],
-    prompts: [
-      "Explain a challenging bug you fixed and how you isolated the root cause.",
-      "Describe a time you made a technical trade-off under deadline pressure.",
-      "Walk me through a system you designed for reliability and scale.",
-    ],
-  },
-  pm: {
-    title: "Product Manager",
-    focus: ["product sense", "metrics", "cross-functional leadership"],
-    prompts: [
-      "Tell me about a product decision you made with incomplete data.",
-      "How would you define success for a new onboarding flow?",
-      "Describe a time you aligned engineering, design, and business stakeholders.",
-    ],
-  },
-  data: {
-    title: "Data Analyst",
-    focus: ["metric definition", "business insight", "experiment reading"],
-    prompts: [
-      "Tell me about an analysis that changed a business decision.",
-      "How would you investigate a sudden drop in conversion?",
-      "Explain an experiment result to a non-technical stakeholder.",
-    ],
-  },
-  marketing: {
-    title: "Marketing",
-    focus: ["campaign narrative", "audience insight", "performance review"],
-    prompts: [
-      "Tell me about a campaign that exceeded expectations.",
-      "How do you localize a message for a new market?",
-      "Describe a time you changed strategy based on performance data.",
-    ],
-  },
+const STORAGE_KEY = "tuitui_jianghu_demo_v1";
+
+const heroes = [
+  { id: "song-yun", name: "宋云", faction: "梁山", rarity: "SSR", sign: "云", color: "#b7433b", image: "./assets/heroes/hero-00.png", desc: "赤胆拳锋，聚义厅的第一面旗。" },
+  { id: "lin-qing", name: "林青", faction: "梁山", rarity: "SR", sign: "青", color: "#247b79", image: "./assets/heroes/hero-01.png", desc: "雪夜枪影，擅长破阵和连击。" },
+  { id: "luo-yan", name: "洛雁", faction: "江湖", rarity: "SR", sign: "雁", color: "#7261a3", image: "./assets/heroes/hero-02.png", desc: "轻功如信风，能点亮隐秘支线。" },
+  { id: "qiu-tang", name: "秋棠", faction: "奇门", rarity: "R", sign: "棠", color: "#4f7d4e", image: "./assets/heroes/hero-03.png", desc: "机关匣随身，宝箱收益提升。" },
+  { id: "wu-jiu", name: "乌九", faction: "异兽", rarity: "R", sign: "九", color: "#242424", image: "./assets/heroes/hero-04.png", desc: "兽纹少年，掉落口特写的人气王。" },
+  { id: "zhao-ling", name: "赵令", faction: "朝廷", rarity: "SSR", sign: "令", color: "#d9a641", image: "./assets/heroes/hero-05.png", desc: "金令巡司，限定赛季卡面可升阶。" },
+  { id: "mei-shuo", name: "梅朔", faction: "江湖", rarity: "R", sign: "朔", color: "#6f7f90", image: "./assets/heroes/hero-06.png", desc: "北地刀客，重复卡可化为侠义值。" },
+  { id: "tan-xia", name: "唐夏", faction: "奇门", rarity: "SR", sign: "夏", color: "#c36b43", image: "./assets/heroes/hero-07.png", desc: "爆竹弩手，触发球奖励额外结算。" },
+  { id: "yan-chi", name: "燕池", faction: "梁山", rarity: "R", sign: "燕", color: "#3f6b5c", image: "./assets/heroes/hero-08.png", desc: "短刃快手，梁山羁绊的关键拼图。" },
+  { id: "bai-lu", name: "白鹿", faction: "异兽", rarity: "SSR", sign: "鹿", color: "#8c6fb5", image: "./assets/heroes/hero-09.png", desc: "异兽岭守望者，赛季剧情核心角色。" },
+  { id: "shen-yue", name: "沈月", faction: "朝廷", rarity: "R", sign: "月", color: "#57718c", image: "./assets/heroes/hero-10.png", desc: "银甲夜巡，阵营令牌收集加速。" },
+  { id: "chi-sang", name: "赤桑", faction: "江湖", rarity: "SR", sign: "桑", color: "#9d3e35", image: "./assets/heroes/hero-11.png", desc: "酒旗客栈老板，解锁江湖传闻。" },
+];
+
+const dropTypes = [
+  { key: "coin", label: "普通金币", color: "gold", icon: "币", weight: 44 },
+  { key: "token", label: "英雄令", color: "red", icon: "令", weight: 18 },
+  { key: "chest", label: "宝箱币", color: "teal", icon: "箱", weight: 15 },
+  { key: "faction", label: "阵营令牌", color: "violet", icon: "阵", weight: 14 },
+  { key: "rare", label: "稀有大币", color: "black", icon: "稀", weight: 6 },
+  { key: "chain", label: "连锁球", color: "teal", icon: "连", weight: 3 },
+];
+
+const starterCollection = heroes.map((hero) => hero.id);
+
+const defaultState = {
+  balance: 36,
+  dailyBonus: 3,
+  jianghuCoins: 1280,
+  heroTokens: 2,
+  chivalry: 64,
+  push: 42,
+  collected: starterCollection,
+  log: [
+    "系统：梁山聚义机已校准，直播信号稳定。",
+    "掉落：英雄令进入奖励口，已发放开卡机会。",
+    "开卡：获得新侠客「乌九」。",
+  ],
 };
-
-const questionBank = [
-  {
-    type: "behavioral",
-    company: "Amazon / Meta",
-    question: "Tell me about a time you disagreed with your manager.",
-    angle: "Use STAR, but make the decision logic and final learning explicit.",
-  },
-  {
-    type: "behavioral",
-    company: "Google / Apple",
-    question: "Tell me about yourself.",
-    angle: "Open with a one-line professional identity, then connect two proof points to the role.",
-  },
-  {
-    type: "role",
-    company: "Microsoft / ByteDance",
-    question: "What is the most technically complex project you have owned?",
-    angle: "Name the constraint, your contribution, and a measurable result.",
-  },
-  {
-    type: "case",
-    company: "Google / Meta",
-    question: "How would you improve activation for a new user journey?",
-    angle: "Clarify goal, segment users, propose metrics, then prioritize experiments.",
-  },
-  {
-    type: "role",
-    company: "Amazon / Netflix",
-    question: "How do you handle ambiguity when requirements keep changing?",
-    angle: "Show communication cadence, risk control, and how you protect delivery quality.",
-  },
-];
-
-const shadowPrompts = [
-  {
-    tag: "Behavioral",
-    text: "I led a cross-functional project where we reduced onboarding time by thirty percent.",
-    feedback: "重点咬清 cross-functional 和 reduced，句尾不要下坠太快。",
-  },
-  {
-    tag: "Technical",
-    text: "The main trade-off was between latency, implementation complexity, and long-term maintainability.",
-    feedback: "between 后面三项要保持均匀节奏，maintainability 可以分成四拍。",
-  },
-  {
-    tag: "Culture",
-    text: "When priorities changed, I aligned the team around the user impact and the business constraint.",
-    feedback: "aligned the team around 要连读，但 user impact 需要重音突出。",
-  },
-];
-
-const gameOptions = [
-  { text: "I take full responsibility for the outcome.", correct: true },
-  { text: "I am very responsible to the result.", correct: false },
-  { text: "I responsible for everything happened.", correct: false },
-  { text: "The result is responsible by me.", correct: false },
-];
 
 const elements = {
-  daysLeft: document.getElementById("daysLeft"),
-  roleSelect: document.getElementById("roleSelect"),
-  educationInput: document.getElementById("educationInput"),
-  experienceSelect: document.getElementById("experienceSelect"),
-  buildPlanButton: document.getElementById("buildPlanButton"),
-  planList: document.getElementById("planList"),
-  readinessChip: document.getElementById("readinessChip"),
-  readinessScore: document.getElementById("readinessScore"),
-  progressBar: document.getElementById("progressBar"),
-  xpScore: document.getElementById("xpScore"),
-  targetSentence: document.getElementById("targetSentence"),
-  promptTag: document.getElementById("promptTag"),
-  playSampleButton: document.getElementById("playSampleButton"),
-  recordButton: document.getElementById("recordButton"),
-  nextPromptButton: document.getElementById("nextPromptButton"),
-  pronunciationScore: document.getElementById("pronunciationScore"),
-  meterTitle: document.getElementById("meterTitle"),
-  meterFeedback: document.getElementById("meterFeedback"),
-  bankFilter: document.getElementById("bankFilter"),
-  questionList: document.getElementById("questionList"),
-  gameBoard: document.getElementById("gameBoard"),
-  checkAnswerButton: document.getElementById("checkAnswerButton"),
+  coinBalance: document.getElementById("coinBalance"),
+  dailyBonus: document.getElementById("dailyBonus"),
+  jianghuCoins: document.getElementById("jianghuCoins"),
+  heroTokens: document.getElementById("heroTokens"),
+  chivalry: document.getElementById("chivalry"),
+  viewerCount: document.getElementById("viewerCount"),
+  coinField: document.getElementById("coinField"),
+  newCoin: document.getElementById("newCoin"),
+  pusher: document.getElementById("pusher"),
+  dropFlash: document.getElementById("dropFlash"),
+  machineCaption: document.getElementById("machineCaption"),
+  cameraLabel: document.getElementById("cameraLabel"),
+  pushMeter: document.getElementById("pushMeter"),
+  dropLog: document.getElementById("dropLog"),
+  cardGrid: document.getElementById("cardGrid"),
+  collectionText: document.getElementById("collectionText"),
+  collectionBar: document.getElementById("collectionBar"),
+  lineupBoard: document.getElementById("lineupBoard"),
+  bondChip: document.getElementById("bondChip"),
+  insertCoinButton: document.getElementById("insertCoinButton"),
+  burstButton: document.getElementById("burstButton"),
+  bonusButton: document.getElementById("bonusButton"),
+  openCardButton: document.getElementById("openCardButton"),
+  cameraButtons: document.querySelectorAll("[data-camera]"),
+  cardModal: document.getElementById("cardModal"),
+  modalHeroCard: document.getElementById("modalHeroCard"),
+  modalHeroName: document.getElementById("modalHeroName"),
+  modalHeroDesc: document.getElementById("modalHeroDesc"),
 };
 
-const state = {
-  promptIndex: 0,
-  selectedGameOption: null,
-  xp: 88,
-};
+let state = loadState();
+let tableTokens = [];
 
-function getReadiness() {
-  const days = Number(elements.daysLeft.value);
-  const experience = Number(elements.experienceSelect.value);
-  const timeScore = Math.min(days * 5, 38);
-  const experienceScore = Math.min(experience * 4 + 16, 34);
-  const profileScore = elements.educationInput.value.trim().length > 8 ? 18 : 10;
-  return Math.min(timeScore + experienceScore + profileScore, 96);
-}
-
-function buildPlan() {
-  const days = Number(elements.daysLeft.value);
-  const role = roleProfiles[elements.roleSelect.value];
-  const readiness = getReadiness();
-  const sprint = days <= 1 ? "急救冲刺" : days <= 3 ? "三日强化" : "稳定进阶";
-  const minutes = days <= 1 ? 45 : days <= 3 ? 35 : 25;
-
-  const items = [
-    {
-      title: `${sprint}: ${role.title} 高频自我介绍`,
-      meta: `${minutes} min · 录 3 遍 · 改掉中式直译`,
-    },
-    {
-      title: `岗位表达: ${role.focus[0]}`,
-      meta: `准备 2 个英文故事，补充 result metric 和 trade-off`,
-    },
-    {
-      title: `跟读: ${role.prompts[0]}`,
-      meta: `目标相似度 90+，先慢速再恢复面试语速`,
-    },
-  ];
-
-  elements.planList.innerHTML = items
-    .map(
-      (item, index) => `
-        <article class="plan-item">
-          <span>${index + 1}</span>
-          <div>
-            <strong>${item.title}</strong>
-            <small>${item.meta}</small>
-          </div>
-        </article>
-      `,
-    )
-    .join("");
-
-  elements.readinessScore.textContent = `${readiness}%`;
-  elements.progressBar.style.width = `${readiness}%`;
-  elements.readinessChip.textContent = readiness >= 80 ? "接近就绪" : readiness >= 60 ? "需要强化" : "优先救急";
-}
-
-function renderQuestionBank() {
-  const filter = elements.bankFilter.value;
-  const questions = filter === "all" ? questionBank : questionBank.filter((item) => item.type === filter);
-
-  elements.questionList.innerHTML = questions
-    .map(
-      (item) => `
-        <article class="question-card">
-          <div>
-            <span>${item.company}</span>
-            <strong>${item.question}</strong>
-          </div>
-          <p>${item.angle}</p>
-        </article>
-      `,
-    )
-    .join("");
-}
-
-function renderShadowPrompt() {
-  const prompt = shadowPrompts[state.promptIndex];
-  elements.promptTag.textContent = prompt.tag;
-  elements.targetSentence.textContent = prompt.text;
-  elements.meterFeedback.textContent = prompt.feedback;
-}
-
-function speakSample() {
-  if (!("speechSynthesis" in window)) {
-    elements.meterFeedback.textContent = "当前浏览器不支持语音合成，可以先手动朗读这句。";
-    return;
+function loadState() {
+  try {
+    const savedState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    return {
+      ...defaultState,
+      ...savedState,
+      collected: Array.from(new Set([...starterCollection, ...(savedState.collected || [])])),
+    };
+  } catch {
+    return { ...defaultState };
   }
-
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(elements.targetSentence.textContent);
-  utterance.lang = "en-US";
-  utterance.rate = 0.88;
-  utterance.pitch = 1;
-  window.speechSynthesis.speak(utterance);
 }
 
-function scoreTranscript(transcript) {
-  const targetWords = elements.targetSentence.textContent.toLowerCase().replace(/[^a-z\s]/g, "").split(/\s+/);
-  const spokenWords = transcript.toLowerCase().replace(/[^a-z\s]/g, "").split(/\s+/);
-  const matched = targetWords.filter((word) => spokenWords.includes(word)).length;
-  const coverage = matched / targetWords.length;
-  return Math.round(62 + coverage * 38);
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-function startRecording() {
-  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+function randomBetween(min, max) {
+  return Math.random() * (max - min) + min;
+}
 
-  if (!Recognition) {
-    const fallbackScore = Math.floor(76 + Math.random() * 17);
-    updatePronunciation(fallbackScore);
-    elements.meterFeedback.textContent = "当前浏览器不支持语音识别，已先用模拟评分展示流程。";
-    return;
+function weightedDrop() {
+  const total = dropTypes.reduce((sum, item) => sum + item.weight, 0);
+  let roll = Math.random() * total;
+  for (const item of dropTypes) {
+    roll -= item.weight;
+    if (roll <= 0) return item;
   }
-
-  const recognition = new Recognition();
-  recognition.lang = "en-US";
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-  elements.recordButton.textContent = "聆听中...";
-  recognition.start();
-
-  recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    updatePronunciation(scoreTranscript(transcript));
-    elements.meterFeedback.textContent = `识别到: "${transcript}"。继续对齐重音、停顿和结尾语调。`;
-  };
-
-  recognition.onerror = () => {
-    updatePronunciation(78);
-    elements.meterFeedback.textContent = "没有稳定识别到语音，建议靠近麦克风并放慢第一遍。";
-  };
-
-  recognition.onend = () => {
-    elements.recordButton.textContent = "开始跟读";
-  };
+  return dropTypes[0];
 }
 
-function updatePronunciation(score) {
-  elements.pronunciationScore.textContent = score;
-  elements.meterTitle.textContent = score >= 90 ? "几乎一致" : score >= 82 ? "接近 native rhythm" : "还需要拆句";
-  state.xp += score >= 90 ? 18 : 10;
-  elements.xpScore.textContent = state.xp;
-}
-
-function renderGame() {
-  elements.gameBoard.innerHTML = `
-    <p class="game-question">选择最自然的英文表达</p>
-    ${gameOptions
-      .map(
-        (option, index) => `
-          <button class="answer-option" type="button" data-index="${index}">
-            ${option.text}
-          </button>
-        `,
-      )
-      .join("")}
-  `;
-}
-
-function checkAnswer() {
-  if (state.selectedGameOption === null) {
-    return;
-  }
-
-  const buttons = document.querySelectorAll(".answer-option");
-  buttons.forEach((button, index) => {
-    const option = gameOptions[index];
-    button.classList.toggle("correct", option.correct);
-    button.classList.toggle("wrong", index === state.selectedGameOption && !option.correct);
+function createTableTokens() {
+  tableTokens = Array.from({ length: 38 }, (_, index) => {
+    const special = index % 9 === 0 ? dropTypes[(index / 9 + 1) % dropTypes.length] : dropTypes[0];
+    return {
+      id: `token-${index}`,
+      type: special,
+      x: randomBetween(8, 92),
+      y: randomBetween(18, 86),
+      size: special.key === "rare" ? 42 : randomBetween(25, 34),
+      rot: `${Math.round(randomBetween(-35, 35))}deg`,
+    };
   });
+}
 
-  if (gameOptions[state.selectedGameOption].correct) {
-    state.xp += 12;
-    elements.xpScore.textContent = state.xp;
-    elements.checkAnswerButton.textContent = "答对了 +12 XP";
+function renderTableTokens() {
+  elements.coinField.innerHTML = tableTokens
+    .map(
+      (token) => `
+        <div class="table-token ${token.type.color}" data-token-id="${token.id}" style="left:${token.x}%;top:${token.y}%;--size:${token.size}px;--rot:${token.rot}">
+          ${token.type.icon}
+        </div>
+      `
+    )
+    .join("");
+}
+
+function renderState() {
+  elements.coinBalance.textContent = state.balance;
+  elements.dailyBonus.textContent = `${state.dailyBonus}/3`;
+  elements.jianghuCoins.textContent = state.jianghuCoins;
+  elements.heroTokens.textContent = state.heroTokens;
+  elements.chivalry.textContent = state.chivalry;
+  elements.pushMeter.style.width = `${Math.min(100, state.push)}%`;
+  renderLog();
+  renderCollection();
+  renderLineup();
+  saveState();
+}
+
+function renderLog() {
+  elements.dropLog.innerHTML = state.log
+    .slice(0, 8)
+    .map((item) => {
+      const [title, body] = item.split("：");
+      return `<div class="log-item"><strong>${title || "记录"}</strong><span>${body || item}</span></div>`;
+    })
+    .join("");
+}
+
+function renderCollection() {
+  const count = state.collected.length;
+  elements.collectionText.textContent = `已收集 ${count}/108`;
+  elements.collectionBar.style.width = `${(count / 108) * 100}%`;
+
+  elements.cardGrid.innerHTML = heroes
+    .map((hero) => {
+      const owned = state.collected.includes(hero.id);
+      return `
+        <article class="hero-card ${owned ? "" : "locked"}">
+          <div class="hero-portrait" style="background:${owned ? hero.color : "#7b7b73"}">
+            ${owned ? `<img src="${hero.image}" alt="${hero.name}原创动漫卡面" />` : `<span>?</span>`}
+          </div>
+          <div>
+            <strong>${owned ? hero.name : "未获得侠客"}</strong>
+            <span>${owned ? hero.faction : "等待英雄令开卡"}</span>
+            <b class="rarity">${owned ? hero.rarity : "LOCK"}</b>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function renderLineup() {
+  const ownedHeroes = heroes.filter((hero) => state.collected.includes(hero.id));
+  const liangshanCount = ownedHeroes.filter((hero) => hero.faction === "梁山").length;
+  elements.bondChip.textContent = `梁山 ${liangshanCount}/6`;
+  elements.lineupBoard.innerHTML = Array.from({ length: 6 }, (_, index) => {
+    const hero = ownedHeroes[index];
+    if (!hero) return `<div class="lineup-slot"><span>空位</span><small>继续开卡补阵容</small></div>`;
+    return `<div class="lineup-slot"><img src="${hero.image}" alt="${hero.name}头像" /><strong>${hero.name}</strong><small>${hero.faction} · ${hero.rarity}</small></div>`;
+  }).join("");
+}
+
+function addLog(message) {
+  state.log.unshift(message);
+  state.log = state.log.slice(0, 16);
+}
+
+function animateCoin() {
+  elements.newCoin.classList.remove("falling");
+  void elements.newCoin.offsetWidth;
+  elements.newCoin.classList.add("falling");
+}
+
+function nudgeTokens() {
+  tableTokens = tableTokens.map((token) => ({
+    ...token,
+    y: Math.min(104, token.y + randomBetween(2, 8)),
+    x: Math.max(6, Math.min(94, token.x + randomBetween(-4, 4))),
+    rot: `${Math.round(randomBetween(-60, 60))}deg`,
+  }));
+  renderTableTokens();
+}
+
+function triggerDrop(type) {
+  const candidates = tableTokens.filter((token) => token.y > 72);
+  const target = candidates[Math.floor(Math.random() * candidates.length)] || tableTokens[Math.floor(Math.random() * tableTokens.length)];
+  if (target) {
+    const element = document.querySelector(`[data-token-id="${target.id}"]`);
+    if (element) element.classList.add("dropped");
+    tableTokens = tableTokens.filter((token) => token.id !== target.id);
+    setTimeout(() => {
+      tableTokens.push({
+        id: `token-${Date.now()}`,
+        type: Math.random() > 0.72 ? weightedDrop() : dropTypes[0],
+        x: randomBetween(12, 88),
+        y: randomBetween(14, 34),
+        size: randomBetween(25, 34),
+        rot: `${Math.round(randomBetween(-35, 35))}deg`,
+      });
+      renderTableTokens();
+    }, 320);
+  }
+
+  elements.dropFlash.classList.remove("active");
+  void elements.dropFlash.offsetWidth;
+  elements.dropFlash.classList.add("active");
+  resolveReward(type);
+}
+
+function resolveReward(type) {
+  if (type.key === "coin") {
+    const amount = Math.floor(randomBetween(30, 90));
+    state.jianghuCoins += amount;
+    addLog(`掉落：普通金币 +${amount} 江湖币，经验已结算。`);
+  }
+
+  if (type.key === "token") {
+    state.heroTokens += 1;
+    addLog("掉落：英雄令进入奖励口，获得 1 次开卡机会。");
+  }
+
+  if (type.key === "chest") {
+    const amount = Math.floor(randomBetween(80, 180));
+    state.jianghuCoins += amount;
+    state.chivalry += 6;
+    addLog(`宝箱：开出 ${amount} 江湖币与 6 点侠义值。`);
+  }
+
+  if (type.key === "faction") {
+    state.chivalry += 12;
+    addLog("阵营：梁山令牌触发，羁绊进度与侠义值提升。");
+  }
+
+  if (type.key === "rare") {
+    state.heroTokens += 2;
+    addLog("稀有：大币落袋，获得高级卡包机会 x2。");
+  }
+
+  if (type.key === "chain") {
+    state.balance += 2;
+    elements.pusher.classList.add("fast");
+    setTimeout(() => elements.pusher.classList.remove("fast"), 2800);
+    addLog("连锁：触发全场加币，返还 2 枚推推币并加速推板。");
+  }
+
+  elements.machineCaption.textContent = `${type.label}已被实体奖励口识别，App 奖励同步到账。`;
+  renderState();
+}
+
+function insertCoin() {
+  if (state.balance <= 0) {
+    elements.machineCaption.textContent = "推推币不足，可以领取今日补给。";
+    return;
+  }
+
+  state.balance -= 1;
+  state.push = Math.min(100, state.push + randomBetween(8, 18));
+  animateCoin();
+  nudgeTokens();
+  addLog("投币：真实投币器落下一枚实体币，推板完成一次推动。");
+
+  const shouldDrop = state.push >= 92 || Math.random() > 0.58;
+  if (shouldDrop) {
+    const drop = weightedDrop();
+    state.push = Math.max(18, state.push - randomBetween(34, 58));
+    setTimeout(() => triggerDrop(drop), 560);
   } else {
-    elements.checkAnswerButton.textContent = "再看一次正确表达";
+    elements.machineCaption.textContent = "币堆向前移动，奖励口还差一点点。";
   }
+
+  renderState();
 }
 
-document.querySelectorAll(".segmented button").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".segmented button").forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
-  });
-});
+function burstInsert() {
+  let count = 0;
+  const timer = setInterval(() => {
+    insertCoin();
+    count += 1;
+    if (count >= 3 || state.balance <= 0) clearInterval(timer);
+  }, 520);
+}
 
-elements.buildPlanButton.addEventListener("click", buildPlan);
-elements.roleSelect.addEventListener("change", buildPlan);
-elements.daysLeft.addEventListener("change", buildPlan);
-elements.experienceSelect.addEventListener("change", buildPlan);
-elements.educationInput.addEventListener("input", buildPlan);
-elements.bankFilter.addEventListener("change", renderQuestionBank);
-elements.playSampleButton.addEventListener("click", speakSample);
-elements.recordButton.addEventListener("click", startRecording);
-elements.nextPromptButton.addEventListener("click", () => {
-  state.promptIndex = (state.promptIndex + 1) % shadowPrompts.length;
-  renderShadowPrompt();
-});
+function claimBonus() {
+  if (state.dailyBonus <= 0) {
+    elements.machineCaption.textContent = "今日补给已领完，明天再来。";
+    return;
+  }
+  state.dailyBonus -= 1;
+  state.balance += 5;
+  addLog("补给：领取 5 枚推推币，继续冲临门一脚。");
+  renderState();
+}
 
-elements.gameBoard.addEventListener("click", (event) => {
-  const option = event.target.closest(".answer-option");
-  if (!option) {
+function openCard() {
+  if (state.heroTokens <= 0) {
+    elements.machineCaption.textContent = "英雄令不足，先去机台推落奖励标记。";
     return;
   }
 
-  state.selectedGameOption = Number(option.dataset.index);
-  document.querySelectorAll(".answer-option").forEach((button) => button.classList.remove("selected", "correct", "wrong"));
-  option.classList.add("selected");
-  elements.checkAnswerButton.textContent = "提交答案";
-});
+  state.heroTokens -= 1;
+  const unowned = heroes.filter((hero) => !state.collected.includes(hero.id));
+  const pool = unowned.length ? unowned : heroes;
+  const hero = pool[Math.floor(Math.random() * pool.length)];
 
-elements.checkAnswerButton.addEventListener("click", checkAnswer);
+  if (state.collected.includes(hero.id)) {
+    state.chivalry += hero.rarity === "SSR" ? 36 : 18;
+    addLog(`开卡：重复获得「${hero.name}」，已转化为侠义值。`);
+  } else {
+    state.collected.push(hero.id);
+    addLog(`开卡：获得新侠客「${hero.name}」，图鉴进度提升。`);
+  }
 
-buildPlan();
-renderQuestionBank();
-renderShadowPrompt();
-renderGame();
+  showHeroModal(hero);
+  renderState();
+}
+
+function showHeroModal(hero) {
+  elements.modalHeroCard.innerHTML = `<img src="${hero.image}" alt="${hero.name}原创动漫卡面" />`;
+  elements.modalHeroCard.style.background = hero.color;
+  elements.modalHeroName.textContent = `${hero.name} · ${hero.rarity}`;
+  elements.modalHeroDesc.textContent = `${hero.faction}阵营｜${hero.desc}`;
+  elements.cardModal.hidden = false;
+}
+
+function setupEvents() {
+  elements.insertCoinButton.addEventListener("click", insertCoin);
+  elements.burstButton.addEventListener("click", burstInsert);
+  elements.bonusButton.addEventListener("click", claimBonus);
+  elements.openCardButton.addEventListener("click", openCard);
+
+  elements.cameraButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      elements.cameraButtons.forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+      const labels = {
+        top: "高清俯视镜头",
+        front: "正面全景镜头",
+        drop: "掉落口特写镜头",
+      };
+      elements.cameraLabel.textContent = labels[button.dataset.camera];
+      elements.machineCaption.textContent = `${labels[button.dataset.camera]}已切换，直播视角同步更新。`;
+    });
+  });
+
+  document.querySelectorAll("[data-close-modal]").forEach((element) => {
+    element.addEventListener("click", () => {
+      elements.cardModal.hidden = true;
+    });
+  });
+}
+
+function tickViewers() {
+  const base = 2418 + Math.floor(randomBetween(-28, 48));
+  elements.viewerCount.textContent = base.toLocaleString("zh-CN");
+}
+
+function init() {
+  createTableTokens();
+  renderTableTokens();
+  renderState();
+  setupEvents();
+  setInterval(tickViewers, 2600);
+}
+
+init();
